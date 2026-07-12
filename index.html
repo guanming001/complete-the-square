@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Completing the Square - Interactive Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: #ffffff; }
+        
+        .katex { font-size: 1.15em; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .app-container {
+            width: 100%; min-height: 100dvh; max-width: 600px;
+            margin: 0 auto; padding: 20px; display: flex;
+            flex-direction: column;
+        }
+        
+        .blank-slot {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 3.5rem; height: 3rem; 
+            border: 2px solid #3b82f6; background-color: #eff6ff;
+            color: #1d4ed8; font-weight: bold;
+            border-radius: 0.5rem; padding: 0 0.5rem; margin: 0 0.25rem;
+            cursor: pointer; transition: all 0.2s;
+            vertical-align: middle;
+        }
+        .blank-slot.empty {
+            border: 2px dashed #9ca3af; background-color: transparent;
+            color: transparent; font-family: system-ui, sans-serif;
+        }
+        .blank-slot.interactive:hover:not(.empty) {
+            background-color: #fee2e2; border-color: #ef4444; color: #b91c1c;
+        }
+        .blank-slot.interactive:hover:not(.empty)::after {
+            content: "×"; position: absolute; font-family: system-ui, sans-serif; font-size: 1.5rem; opacity: 0.5; color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="screen-level" class="fade-in w-full">
+            <header class="mb-6 mt-2 text-left">
+                <h1 class="text-2xl md:text-3xl font-bold text-indigo-600 tracking-tight mb-1">Completing the Square</h1>
+                <p class="text-gray-500 text-sm md:text-base">Tap or drag tiles to fill in each answer.</p>
+            </header>
+
+            <div class="flex flex-col gap-5 pb-8">
+                <div class="border-[3px] border-emerald-400 rounded-xl p-4 bg-white relative overflow-hidden">
+                    <div class="flex items-center mb-1">
+                        <span class="bg-emerald-400 text-white text-xs font-bold px-2 py-0.5 rounded-full mr-2">Level 1</span>
+                        <h2 class="font-bold text-gray-900 text-lg">Basic Foundation</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3">Complete the square.</p>
+                    <div class="bg-emerald-50 rounded-lg py-4 flex justify-center items-center mb-3 text-gray-800 text-xl border border-emerald-100">
+                        <span class="math">x^2 \pm bx</span>
+                    </div>
+                    <button onclick="startLevel(1)" class="w-full bg-emerald-400 hover:bg-emerald-500 active:bg-emerald-600 text-white font-bold py-3 rounded-lg transition-colors shadow-sm text-lg">
+                        Start Level 1
+                    </button>
+                </div>
+
+                <div class="border-[3px] border-blue-400 rounded-xl p-4 bg-white relative overflow-hidden">
+                    <div class="flex items-center mb-1">
+                        <span class="bg-blue-400 text-white text-xs font-bold px-2 py-0.5 rounded-full mr-2">Level 2</span>
+                        <h2 class="font-bold text-gray-900 text-lg">Adding a Constant</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3">Complete the square and collect the leftover constants.</p>
+                    <div class="bg-blue-50 rounded-lg py-4 flex justify-center items-center mb-3 text-gray-800 text-xl border border-blue-100">
+                        <span class="math">x^2 \pm bx \pm c</span>
+                    </div>
+                    <button onclick="startLevel(2)" class="w-full bg-blue-400 hover:bg-blue-500 active:bg-blue-600 text-white font-bold py-3 rounded-lg transition-colors shadow-sm text-lg">
+                        Start Level 2
+                    </button>
+                </div>
+
+                <div class="border-[3px] border-indigo-400 rounded-xl p-4 bg-white relative overflow-hidden">
+                    <div class="flex items-center mb-1">
+                        <span class="bg-indigo-400 text-white text-xs font-bold px-2 py-0.5 rounded-full mr-2">Level 3</span>
+                        <h2 class="font-bold text-gray-900 text-lg">Solving Equations</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3">Use completing the square to solve for x.</p>
+                    <div class="bg-indigo-50 rounded-lg py-4 flex justify-center items-center mb-3 text-gray-800 text-xl border border-indigo-100">
+                        <span class="math">x^2 \pm bx \pm c = 0</span>
+                    </div>
+                    <button onclick="startLevel(3)" class="w-full bg-indigo-400 hover:bg-indigo-500 active:bg-indigo-600 text-white font-bold py-3 rounded-lg transition-colors shadow-sm text-lg">
+                        Start Level 3
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-practice" class="hidden flex-col h-full w-full fade-in pb-8">
+            
+            <div class="flex items-center justify-between mb-4 mt-1">
+                <button onclick="goBack()" class="text-gray-500 hover:text-gray-700 transition-colors font-sans flex items-center text-sm">
+                    &larr; Back
+                </button>
+                <div class="text-gray-500 font-mono text-sm" id="timer-display">0:00</div>
+            </div>
+            
+            <div class="flex items-center justify-between mb-2">
+                <div class="text-gray-500 text-sm font-sans" id="progress-text">Question 1 of 3</div>
+                <div class="text-gray-500 text-sm font-sans flex items-center">
+                    <span class="mr-1">&check;</span> <span id="score-text">0</span>
+                </div>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-1.5 mb-6">
+                <div class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500 ease-out" id="progress-bar" style="width: 0%"></div>
+            </div>
+            
+            <h2 class="text-sm font-bold text-emerald-500 uppercase tracking-wider font-sans mb-4" id="practice-level-title">QUESTION 1 / 3</h2>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg text-left shadow-sm">
+                <p class="text-blue-900 text-base leading-relaxed font-sans" id="rule-container">
+                    <strong>Rule:</strong> To complete the square for <span class="math inline">x^2 \pm bx</span>, we divide the coefficient of <span class="math inline">x</span> by 2 and get <span class="math inline">(\frac{b}{2})</span>, then we have to subtract by <span class="math inline">(\frac{b}{2})^2</span>.
+                </p>
+            </div>
+
+            <div id="interactive-area" class="flex-grow flex flex-col gap-4 font-sans">
+                </div>
+
+        </div>
+
+        <div id="screen-results" class="hidden flex-col h-full w-full fade-in pb-8 mt-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-indigo-600 mb-2 text-center">Level Complete!</h2>
+            <p class="text-gray-500 text-center mb-8">Great job working through those squares.</p>
+            
+            <div class="bg-white border-[3px] border-indigo-100 rounded-2xl p-8 shadow-sm w-full text-center mb-8 relative overflow-hidden">
+                <div class="text-6xl mb-4" id="result-emoji">🎉</div>
+                
+                <div class="text-gray-500 text-sm font-bold uppercase tracking-wider mb-1">Final Score</div>
+                <div class="text-4xl font-black text-gray-800 mb-6"><span id="result-score" class="text-indigo-600">3</span><span class="text-2xl text-gray-400">/3</span></div>
+                
+                <div class="flex items-center justify-center gap-3 text-gray-600 text-lg mb-2">
+                    <span class="font-bold">⏱️ Time Taken:</span> 
+                    <span id="result-time" class="font-mono bg-gray-100 px-3 py-1 rounded-md font-bold text-gray-800">00:00</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-3">
+                <button onclick="startLevel(currentLevel)" class="w-full bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-colors shadow-sm text-lg">
+                    🔄 Retry Level
+                </button>
+                <button onclick="goBack()" class="w-full bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-xl transition-colors text-lg">
+                    🏠 Back to Menu
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll('.math').forEach(el => {
+                el.innerHTML = renderMath(el.textContent);
+            });
+        });
+
+        function renderMath(tex) {
+            try {
+                return katex.renderToString(String(tex), { throwOnError: false, displayMode: false });
+            } catch (e) {
+                return tex;
+            }
+        }
+
+        const TOTAL_QUESTIONS = 3;
+        let currentLevel = 1;
+        let questionCounter = 0;
+        let currentScore = 0;
+        let currentQuestionHadError = false;
+        
+        let timerInterval;
+        let timeElapsed = 0;
+
+        let currentB_val, currentC_val, currentSignB, currentSignC;
+        let stepsData = [];
+        let currentStepIndex = 0;
+        let userSelections = { 0: null, 1: null };
+
+        const bValues = [2, 4, 6, 8, 10];
+        
+        const get8Options = (bAbs) => {
+            const maps = {
+                2: [-8, -4, -2, -1, 1, 2, 4, 8],
+                4: [-16, -8, -4, -2, 2, 4, 8, 16],
+                6: [-36, -9, -6, -3, 3, 6, 9, 36],
+                8: [-64, -16, -8, -4, 4, 8, 16, 64],
+                10: [-100, -25, -10, -5, 5, 10, 25, 100]
+            };
+            return maps[bAbs].map(num => num > 0 ? `+${num}` : `${num}`);
+        };
+
+        const getRandomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const getRandomInt = (max) => Math.floor(Math.random() * max) + 1;
+        const getRandomSign = () => Math.random() > 0.5 ? 1 : -1;
+        
+        const formatTermTex = (sign, value, isFirst = false) => {
+            if (isFirst) return sign < 0 ? `-${value}` : `${value}`;
+            return sign < 0 ? `- ${value}` : `+ ${value}`;
+        };
+        const formatOptTex = (num) => num > 0 ? `+${num}` : `${num}`;
+        
+        const shuffleArray = (arr) => {
+            let array = [...arr];
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        };
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeElapsed = 0;
+            document.getElementById('timer-display').textContent = "0:00";
+            
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                let mins = Math.floor(timeElapsed / 60);
+                let secs = (timeElapsed % 60).toString().padStart(2, '0');
+                document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function startLevel(level) {
+            currentLevel = level;
+            questionCounter = 0;
+            currentScore = 0;
+            
+            document.getElementById('score-text').textContent = currentScore;
+            document.getElementById('progress-bar').style.width = '0%';
+            startTimer();
+            
+            document.getElementById('screen-level').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('flex');
+            
+            document.getElementById('screen-practice').classList.remove('hidden');
+            document.getElementById('screen-practice').classList.add('flex');
+            
+            generateQuestion();
+        }
+
+        function goBack() {
+            stopTimer();
+            document.getElementById('screen-practice').classList.add('hidden');
+            document.getElementById('screen-practice').classList.remove('flex');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('flex');
+            document.getElementById('screen-level').classList.remove('hidden');
+        }
+
+        function generateQuestion() {
+            if (questionCounter >= TOTAL_QUESTIONS) {
+                showResults();
+                return;
+            }
+
+            // Update Progress Bar based on completed questions
+            let progressPercentage = (questionCounter / TOTAL_QUESTIONS) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+
+            questionCounter++;
+            currentQuestionHadError = false;
+            document.getElementById('progress-text').textContent = `Question ${questionCounter} of ${TOTAL_QUESTIONS}`;
+            document.getElementById('practice-level-title').textContent = `QUESTION ${questionCounter} / ${TOTAL_QUESTIONS}`;
+
+            document.getElementById('interactive-area').innerHTML = '';
+            userSelections = { 0: null, 1: null };
+
+            currentB_val = getRandomElement(bValues);
+            currentSignB = getRandomSign();
+            
+            let bSigned = currentSignB * currentB_val;
+            let cSigned = 0;
+            
+            let lhsTex = `x^2 ${formatTermTex(currentSignB, currentB_val)}x`;
+            
+            if (currentLevel >= 2) {
+                currentC_val = getRandomInt(10);
+                currentSignC = getRandomSign();
+                cSigned = currentSignC * currentC_val;
+                
+                if (currentLevel === 3) {
+                    let bHalfSq = (currentB_val / 2) * (currentB_val / 2);
+                    if (bHalfSq - cSigned < 0) {
+                        currentSignC = -1;
+                        cSigned = currentSignC * currentC_val;
+                    }
+                }
+                
+                lhsTex += formatTermTex(currentSignC, currentC_val);
+            }
+
+            if (currentLevel === 3) lhsTex += " = 0";
+
+            buildStepsData(lhsTex, bSigned, cSigned);
+            
+            currentStepIndex = 0;
+            renderStep(currentStepIndex);
+        }
+
+        function buildStepsData(lhsTex, bSigned, cSigned) {
+            stepsData = [];
+            let bHalf = bSigned / 2;
+            let bHalfSq = bHalf * bHalf;
+            
+            let s1Correct0 = formatOptTex(bHalf);
+            let s1Correct1 = formatOptTex(-bHalfSq);
+            let optionsPool = get8Options(Math.abs(bSigned));
+
+            let rhsSuffixTex = currentLevel >= 2 ? formatTermTex(cSigned >= 0 ? 1 : -1, Math.abs(cSigned)) : '';
+            if (currentLevel === 3) rhsSuffixTex += " = 0";
+
+            let step1ExpLhs = `(\\frac{b}{2})`;
+            let step1ExpMid = `(\\frac{${bSigned}}{2}) = ${s1Correct0}`;
+            let step1ExpRhs = `-(${bHalf})^2 = ${s1Correct1}`;
+
+            stepsData.push({
+                type: 'pool-8',
+                lhsTex: lhsTex,
+                rhsSuffixTex: rhsSuffixTex,
+                correct0: s1Correct0,
+                correct1: s1Correct1,
+                options: optionsPool,
+                explanation: `Correct! ${renderMath(step1ExpLhs)} is <strong>${renderMath(step1ExpMid)}</strong>, and we balance it by subtracting the square of ${renderMath(step1ExpLhs)} which is <strong>${renderMath(step1ExpRhs)}</strong>.`
+            });
+
+            if (currentLevel >= 2) {
+                let combinedConst = -bHalfSq + cSigned;
+                let eqLhs = `(x ${s1Correct0})^2 - ${bHalfSq} ${formatTermTex(cSigned >= 0 ? 1 : -1, Math.abs(cSigned), false)}`;
+                
+                let s2Correct = formatTermTex(combinedConst >= 0 ? 1 : -1, Math.abs(combinedConst), true);
+                let optsVals = [combinedConst];
+                let potentialFakes = [bHalfSq + cSigned, -bHalfSq - cSigned, bHalfSq - cSigned, 0, -combinedConst, combinedConst + 2, combinedConst - 2];
+                
+                for(let val of potentialFakes) {
+                    if (optsVals.length < 4 && !optsVals.includes(val)) optsVals.push(val);
+                }
+                optsVals.sort((a, b) => a - b);
+                
+                let s2Opts = optsVals.map(val => ({
+                    text: formatOptTex(val), 
+                    correct: val === combinedConst
+                }));
+
+                let step2HTML = `Combine the constants. <br><br>
+                    <div class="flex flex-col items-center justify-center gap-y-4 tracking-wide text-xl md:text-2xl mt-4 mb-2">
+                        <div>${renderMath(eqLhs + (currentLevel === 3 ? " = 0" : ""))}</div>
+                        <div class="flex items-center flex-wrap justify-center gap-y-3">
+                            ${currentLevel < 3 ? `<span class="mr-2">${renderMath("=")}</span>` : ""}
+                            <span class="mr-1">${renderMath("(x " + s1Correct0 + ")^2")}</span>
+                            <div class="blank-slot empty" style="cursor:default; pointer-events:none;" id="mcq-blank-1">?</div>
+                            ${currentLevel === 3 ? `<span class="ml-2">${renderMath("= 0")}</span>` : ""}
+                        </div>
+                    </div>`;
+
+                stepsData.push({
+                    type: 'mcq',
+                    title: "Step 2: Combine Constants",
+                    question: step2HTML,
+                    options: s2Opts,
+                    explanation: `Correct! ${renderMath("-" + bHalfSq + " " + formatTermTex(cSigned >= 0 ? 1 : -1, Math.abs(cSigned), false) + " = " + s2Correct)}.`
+                });
+
+                if (currentLevel === 3) {
+                    let rhsSolve = -combinedConst; 
+                    
+                    let optsVals3 = [rhsSolve];
+                    let potentialFakes3 = [-rhsSolve, bHalfSq + cSigned, -(bHalfSq + cSigned), 0, rhsSolve + 2, rhsSolve - 2];
+                    
+                    for(let val of potentialFakes3) {
+                        if (optsVals3.length < 4 && !optsVals3.includes(val)) optsVals3.push(val);
+                    }
+                    optsVals3.sort((a, b) => a - b);
+                    
+                    let s3SolveOpts = optsVals3.map(val => ({
+                        text: String(val),
+                        correct: val === rhsSolve
+                    }));
+
+                    let eqLhsCombined = `(x ${s1Correct0})^2 ${formatTermTex(combinedConst >= 0 ? 1 : -1, Math.abs(combinedConst), false)}`;
+
+                    let step3SolveHTML = `Move the combined constant to the right side of the equals sign.<br><br>
+                        <div class="flex flex-col items-center justify-center gap-4 text-xl md:text-2xl mt-4 mb-2 tracking-wide">
+                            <div>${renderMath(eqLhsCombined + " = 0")}</div>
+                            <div class="flex items-center">
+                                <span class="mr-2">${renderMath("(x " + s1Correct0 + ")^2 =")}</span>
+                                <div class="blank-slot empty" style="cursor:default; pointer-events:none;" id="mcq-blank-2">?</div>
+                            </div>
+                        </div>`;
+
+                    stepsData.push({
+                        type: 'mcq',
+                        title: "Step 3: Isolate the Square",
+                        question: step3SolveHTML,
+                        options: s3SolveOpts, 
+                        explanation: `Correct! Moving the combined constant to the other side gives us <strong>${renderMath(rhsSolve)}</strong>.`
+                    });
+
+                    // STEP 4
+                    let ansRoot = `\\sqrt{${rhsSolve}}`;
+                    let correctStr = `x = ${-bHalf} \\pm ${ansRoot}`;
+                    
+                    let opts = [
+                        { text: correctStr, correct: true },
+                        { text: `x = ${bHalf} \\pm ${ansRoot}`, correct: false },
+                        { text: `x = ${-bHalf} + ${ansRoot} \\text{ only}`, correct: false },
+                        { text: `x = ${-bHalf} \\pm ${rhsSolve}`, correct: false } 
+                    ];
+
+                    stepsData.push({
+                        type: 'mcq',
+                        title: "Step 4: Solve for x",
+                        question: `Take the square root of both sides (remember ${renderMath("\\pm")}) and isolate ${renderMath("x")}.`,
+                        options: shuffleArray(opts),
+                        explanation: `Spot on! ${renderMath(correctStr)}.`
+                    });
+                }
+            }
+        }
+
+        function renderStep(index) {
+            if (index >= stepsData.length) return; 
+            
+            const step = stepsData[index];
+            const stepContainer = document.createElement('div');
+            stepContainer.className = 'bg-white rounded-xl border-2 border-gray-100 p-5 fade-in shadow-sm';
+            stepContainer.id = `step-container-${index}`;
+
+            let html = '';
+
+            if (step.type === 'pool-8') {
+                let equalsPrefix = currentLevel < 3 ? `<span class="mr-2">${renderMath("=")}</span>` : "";
+                
+                html += `
+                    <div class="text-xl md:text-2xl text-gray-800 mb-8 mt-2 flex flex-col items-center justify-center gap-y-4 tracking-wide">
+                        <div>${renderMath(step.lhsTex)}</div>
+                        <div class="flex justify-center items-center flex-wrap gap-y-3">
+                            ${equalsPrefix}
+                            <span class="mr-1">${renderMath("(x")}</span>
+                            <div id="slot-0" class="blank-slot interactive empty" onclick="clearSlot(0, ${index})">?</div>
+                            <span class="ml-1 mr-1">${renderMath(")^2")}</span>
+                            <div id="slot-1" class="blank-slot interactive empty" onclick="clearSlot(1, ${index})">?</div>
+                            <span class="ml-2">${step.rhsSuffixTex ? renderMath(step.rhsSuffixTex) : ""}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 mb-6" id="pool-${index}">`;
+                
+                step.options.forEach((opt) => {
+                    html += `<button onclick="selectPoolOption('${opt}', ${index})" class="pool-btn bg-white border-2 border-gray-200 text-gray-800 font-bold py-3 px-1 rounded-lg hover:border-blue-400 hover:bg-blue-50 active:bg-blue-100 transition-all text-xl">${renderMath(opt)}</button>`;
+                });
+                
+                html += `</div>
+                    <button onclick="checkBlanks(${index})" id="btn-check-${index}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all shadow-sm opacity-50 cursor-not-allowed font-sans" disabled>Check Answers</button>`;
+            } 
+            else if (step.type === 'mcq') {
+                html += `<h3 class="font-bold text-blue-600 text-sm uppercase tracking-wide mb-3">${step.title}</h3>
+                         <div class="text-gray-800 text-lg mb-4 font-sans">${step.question}</div>
+                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="options-${index}">`;
+                         
+                step.options.forEach((opt, optIndex) => {
+                    html += `<button onclick="handleAnswer(${index}, ${optIndex}, ${opt.correct}, '${opt.text}')" id="btn-${index}-${optIndex}" class="bg-white border-2 border-gray-200 hover:border-blue-400 text-gray-800 font-bold text-xl py-3 px-4 rounded-lg transition-all shadow-sm tracking-wide">${renderMath(opt.text)}</button>`;
+                });
+                html += `</div>`;
+            }
+
+            html += `<div id="feedback-${index}" class="hidden mt-4 p-4 rounded-lg text-left text-base font-sans"></div>`;
+
+            stepContainer.innerHTML = html;
+            document.getElementById('interactive-area').appendChild(stepContainer);
+            stepContainer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        function selectPoolOption(value, stepIndex) {
+            let targetSlot = null;
+            if (userSelections[0] === null) targetSlot = 0;
+            else if (userSelections[1] === null) targetSlot = 1;
+            else return; 
+
+            userSelections[targetSlot] = value;
+            
+            const slot = document.getElementById(`slot-${targetSlot}`);
+            slot.innerHTML = renderMath(value);
+            slot.classList.remove('empty');
+
+            if (userSelections[0] !== null && userSelections[1] !== null) {
+                const checkBtn = document.getElementById(`btn-check-${stepIndex}`);
+                checkBtn.disabled = false;
+                checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function clearSlot(slotId, stepIndex) {
+            if (userSelections[slotId] === null) return; 
+
+            userSelections[slotId] = null;
+            const slot = document.getElementById(`slot-${slotId}`);
+            slot.innerHTML = '?';
+            slot.classList.add('empty');
+            
+            const checkBtn = document.getElementById(`btn-check-${stepIndex}`);
+            checkBtn.disabled = true;
+            checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        function checkBlanks(stepIndex) {
+            const step = stepsData[stepIndex];
+            const btn = document.getElementById(`btn-check-${stepIndex}`);
+            const feedback = document.getElementById(`feedback-${stepIndex}`);
+            
+            const isCorrect0 = userSelections[0] === step.correct0;
+            const isCorrect1 = userSelections[1] === step.correct1;
+
+            if (isCorrect0 && isCorrect1) {
+                btn.disabled = true;
+                btn.classList.replace('bg-blue-600', 'bg-emerald-500');
+                btn.classList.replace('hover:bg-blue-700', 'hover:bg-emerald-600');
+                btn.innerHTML = `Correct! &check;`;
+                
+                document.getElementById('slot-0').onclick = null;
+                document.getElementById('slot-1').onclick = null;
+                document.getElementById('slot-0').classList.remove('interactive');
+                document.getElementById('slot-1').classList.remove('interactive');
+                
+                document.getElementById('slot-0').style.borderColor = '#10b981'; 
+                document.getElementById('slot-0').style.backgroundColor = '#ecfdf5'; 
+                document.getElementById('slot-0').style.color = '#047857';
+                
+                document.getElementById('slot-1').style.borderColor = '#10b981'; 
+                document.getElementById('slot-1').style.backgroundColor = '#ecfdf5'; 
+                document.getElementById('slot-1').style.color = '#047857';
+
+                showFeedbackAndProceed(stepIndex, feedback);
+            } else {
+                currentQuestionHadError = true;
+                const card = document.getElementById(`step-container-${stepIndex}`);
+                card.classList.add('shake');
+                
+                if (!isCorrect0) {
+                    document.getElementById('slot-0').style.borderColor = '#ef4444';
+                    document.getElementById('slot-0').style.backgroundColor = '#fef2f2';
+                    document.getElementById('slot-0').style.color = '#b91c1c';
+                }
+                if (!isCorrect1) {
+                    document.getElementById('slot-1').style.borderColor = '#ef4444';
+                    document.getElementById('slot-1').style.backgroundColor = '#fef2f2';
+                    document.getElementById('slot-1').style.color = '#b91c1c';
+                }
+                
+                setTimeout(() => { 
+                    card.classList.remove('shake'); 
+                    if (!isCorrect0) document.getElementById('slot-0').removeAttribute('style');
+                    if (!isCorrect1) document.getElementById('slot-1').removeAttribute('style');
+                }, 500);
+            }
+        }
+
+        function handleAnswer(stepIndex, optIndex, isCorrect, optText) {
+            const btn = document.getElementById(`btn-${stepIndex}-${optIndex}`);
+            const feedback = document.getElementById(`feedback-${stepIndex}`);
+            const buttons = document.getElementById(`options-${stepIndex}`).getElementsByTagName('button');
+
+            if (isCorrect) {
+                btn.classList.replace('border-gray-200', 'border-emerald-500');
+                btn.classList.replace('hover:border-blue-400', 'border-emerald-500');
+                btn.classList.replace('text-gray-800', 'text-emerald-700');
+                btn.classList.add('bg-emerald-50');
+
+                const stepBlank = document.getElementById(`mcq-blank-${stepIndex}`);
+                if (stepBlank) {
+                    stepBlank.innerHTML = renderMath(optText);
+                    stepBlank.classList.remove('empty');
+                    stepBlank.style.borderColor = '#10b981'; 
+                    stepBlank.style.backgroundColor = '#ecfdf5'; 
+                    stepBlank.style.color = '#047857';
+                }
+
+                for (let b of buttons) {
+                    b.disabled = true;
+                    if (b !== btn) b.classList.add('opacity-40');
+                }
+                
+                showFeedbackAndProceed(stepIndex, feedback);
+            } else {
+                currentQuestionHadError = true;
+                btn.classList.add('shake', 'border-red-400', 'text-red-600', 'bg-red-50');
+                setTimeout(() => { btn.classList.remove('shake'); }, 400);
+            }
+        }
+
+        function showFeedbackAndProceed(stepIndex, feedbackElement) {
+            feedbackElement.classList.remove('hidden');
+            feedbackElement.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+            feedbackElement.innerHTML = stepsData[stepIndex].explanation;
+
+            if (stepIndex < stepsData.length - 1) {
+                setTimeout(() => {
+                    currentStepIndex++;
+                    renderStep(currentStepIndex);
+                }, 1000);
+            } else {
+                // End of question
+                if (!currentQuestionHadError) {
+                    currentScore++;
+                    document.getElementById('score-text').textContent = currentScore;
+                }
+
+                // Update Progress Bar immediately upon completing the final step of the question
+                let progressPercentage = (questionCounter / TOTAL_QUESTIONS) * 100;
+                document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+
+                let btnText = questionCounter >= TOTAL_QUESTIONS ? "View Results &rarr;" : "Next Question &rarr;";
+                
+                setTimeout(() => {
+                    feedbackElement.innerHTML += `
+                        <div class="mt-6 border-t border-emerald-200 pt-4 flex justify-end">
+                            <button onclick="generateQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-sm font-sans">
+                                ${btnText}
+                            </button>
+                        </div>`;
+                }, 500);
+            }
+        }
+
+        function showResults() {
+            stopTimer();
+            document.getElementById('screen-practice').classList.add('hidden');
+            document.getElementById('screen-practice').classList.remove('flex');
+            document.getElementById('screen-results').classList.remove('hidden');
+            document.getElementById('screen-results').classList.add('flex');
+
+            document.getElementById('result-score').textContent = currentScore;
+            document.getElementById('result-time').textContent = document.getElementById('timer-display').textContent;
+            
+            // Emoji logic based on score
+            let emoji = "🏆";
+            if (currentScore === TOTAL_QUESTIONS) emoji = "🌟";
+            else if (currentScore > 0) emoji = "👍";
+            else emoji = "😅";
+            
+            document.getElementById('result-emoji').textContent = emoji;
+        }
+    </script>
+</body>
+</html>
